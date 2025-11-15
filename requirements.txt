@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+python-multipart
+faiss-cpu
+sentence-transformers
+transformers
+pydantic
+requests
+python-dotenv
+aiohttp
+Jinja2
+rich
+openai

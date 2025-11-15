@@ -1,0 +1,1 @@
+def chunk_text(t): return [t]
