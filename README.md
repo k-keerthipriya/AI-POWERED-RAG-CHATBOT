@@ -21,5 +21,4 @@ When a user submits a query, the system can retrieve relevant document chunks th
 4. **Backend:** Uses FastAPI to expose application functionality.
 5. **Frontend:** Provides a simple HTML-based chatbot interface.
 
-### Project Status
-Basic RAG components and frontend implementation are in progress. End-to-end integration and testing are pending.
+
