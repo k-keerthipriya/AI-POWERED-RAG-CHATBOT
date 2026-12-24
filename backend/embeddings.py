@@ -1,21 +1,29 @@
 from sentence_transformers import SentenceTransformer
+from config import EMBEDDING_MODEL
 
-# Load the embedding model
-model = SentenceTransformer("all-MiniLM-L6-v2")
+_model = None
+
+
+def get_model():
+    global _model
+
+    if _model is None:
+        _model = SentenceTransformer(EMBEDDING_MODEL)
+
+    return _model
+
 
 def generate_embeddings(texts):
-    embeddings = model.encode(texts)
-    return embeddings
+    if not texts:
+        return []
 
-if __name__ == "__main__":
-    documents = [
-        "Retrieval Augmented Generation uses external documents.",
-        "FastAPI is a Python framework for building APIs.",
-        "FAISS helps perform similarity searches."
-    ]
+    model = get_model()
 
-    embeddings = generate_embeddings(documents)
+    embeddings = model.encode(
+        texts,
+        normalize_embeddings=True,
+        convert_to_numpy=True
+    )
 
-    print("Generated embeddings:")
-    print(embeddings)
-    print("Embedding shape:", embeddings.shape)
+    return embeddings.astype("float32")
+
