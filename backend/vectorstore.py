@@ -1,21 +1,30 @@
 import faiss
 import numpy as np
-import os
+
+from pathlib import Path
 
 
 class VectorStore:
+
     def __init__(self, dimension=384):
         self.dimension = dimension
-        self.index = faiss.IndexFlatL2(dimension)
+        self.index = faiss.IndexFlatIP(dimension)
         self.documents = []
 
     def add_documents(self, documents, embeddings):
+
         embeddings = np.asarray(
             embeddings, dtype="float32"
         )
 
+        if len(documents) == 0:
+            return
+
+        if embeddings.ndim != 2:
+            raise ValueError("Embeddings must be a 2D array")
+
         if len(documents) != len(embeddings):
-            raise ValueError("Documents and embeddings count must match")
+            raise ValueError("Document and embedding counts differ")
 
         if embeddings.shape[1] != self.dimension:
             raise ValueError("Embedding dimension mismatch")
@@ -24,6 +33,7 @@ class VectorStore:
         self.documents.extend(documents)
 
     def search(self, query_embedding, top_k=3):
+
         if self.index.ntotal == 0:
             return []
 
@@ -31,9 +41,14 @@ class VectorStore:
             [query_embedding], dtype="float32"
         )
 
+        if query_embedding.shape[1] != self.dimension:
+            raise ValueError("Query embedding dimension mismatch")
+
         k = min(top_k, self.index.ntotal)
 
-        distances, indices = self.index.search(query_embedding, k)
+        scores, indices = self.index.search(
+            query_embedding, k
+        )
 
         results = []
 
@@ -43,34 +58,44 @@ class VectorStore:
 
         return results
 
-    def save(self, folder="vector_data"):
-        os.makedirs(folder, exist_ok=True)
+    def save(self, folder):
+
+        folder = Path(folder)
+        folder.mkdir(parents=True, exist_ok=True)
 
         faiss.write_index(
             self.index,
-            os.path.join(folder, "faiss.index")
+            str(folder / "faiss.index")
         )
 
         np.save(
-            os.path.join(folder, "documents.npy"),
+            folder / "documents.npy",
             np.array(self.documents, dtype=object),
             allow_pickle=True
         )
 
-    def load(self, folder="vector_data"):
-        index_path = os.path.join(folder, "faiss.index")
-        documents_path = os.path.join(folder, "documents.npy")
+    def load(self, folder):
 
-        if os.path.exists(index_path) and os.path.exists(documents_path):
-            self.index = faiss.read_index(index_path)
+        folder = Path(folder)
 
-            self.documents = np.load(
-                documents_path,
-                allow_pickle=True
-            ).tolist()
+        index_path = folder / "faiss.index"
+        documents_path = folder / "documents.npy"
 
-            if self.index.d != self.dimension:
-                raise ValueError("Saved index dimension mismatch")
+        if not index_path.exists() or not documents_path.exists():
+            return
 
-            if self.index.ntotal != len(self.documents):
-                raise ValueError("Index and document count mismatch")
+        index = faiss.read_index(str(index_path))
+
+        documents = np.load(
+            documents_path,
+            allow_pickle=True
+        ).tolist()
+
+        if index.d != self.dimension:
+            raise ValueError("Saved index dimension mismatch")
+
+        if index.ntotal != len(documents):
+            raise ValueError("Index and document count mismatch")
+
+        self.index = index
+        self.documents = documents
