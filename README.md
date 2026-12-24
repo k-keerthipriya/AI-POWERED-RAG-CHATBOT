@@ -1,13 +1,25 @@
-# Al-POWERED RAG CHATBOT
+# AI-Powered RAG Chatbot
 
-This project is a fully functional Retrieval-Augmented Generation (RAG) chatbot built using:
+A Retrieval-Augmented Generation (RAG) chatbot developed using Python and modern AI technologies to retrieve relevant information from documents.
 
-FAISS for fast vector similarity search
+### Technologies Used
+- **Python** – Core application development
+- **Sentence Transformers** – Text embedding generation
+- **FAISS** – Vector storage and similarity search
+- **FastAPI** – Backend API development
+- **HTML, CSS, JavaScript** – Frontend interface
 
-Sentence-Transformers for embedding documents and queries
+### Project Overview
+The project implements a basic RAG pipeline that processes text documents, splits them into smaller chunks, converts the chunks into numerical embeddings, and stores the vectors using FAISS.
 
-FastAPI for a high-performance backend server
+When a user submits a query, the system can retrieve relevant document chunks through vector similarity search. These retrieved results can serve as contextual information for generating relevant, context-aware responses.
 
-A simple HTML/JS frontend for interactive querying
+### Key Components
+1. **Document Chunking:** Splits text into smaller sections for processing.
+2. **Text Embeddings:** Converts text into vector representations using Sentence Transformers.
+3. **Vector Search:** Uses FAISS to retrieve similar document chunks.
+4. **Backend:** Uses FastAPI to expose application functionality.
+5. **Frontend:** Provides a simple HTML-based chatbot interface.
 
-The system allows you to upload or ingest documents, automatically chunk them, generate embeddings, store them in FAISS, and retrieve the most relevant context during a query. This retrieved context can then be used to power LLM-based responses, making the chatbot accurate, context-aware, and highly efficient.
+### Project Status
+Basic RAG components and frontend implementation are in progress. End-to-end integration and testing are pending.
