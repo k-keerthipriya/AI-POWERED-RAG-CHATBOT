@@ -6,7 +6,10 @@ from config import VECTOR_DIMENSION, TOP_K
 
 class RAGPipeline:
     def __init__(self):
-        self.vector_store = VectorStore(dimension=VECTOR_DIMENSION)
+        self.vector_store = VectorStore(
+            dimension=VECTOR_DIMENSION
+        )
+        self.vector_store.load()
 
     def ingest_text(self, text):
         chunks = chunk_text(text)
@@ -15,16 +18,20 @@ class RAGPipeline:
             return 0
 
         embeddings = generate_embeddings(chunks)
-        self.vector_store.add_documents(chunks, embeddings)
+
+        self.vector_store.add_documents(
+            chunks, embeddings
+        )
+
+        self.vector_store.save()
 
         return len(chunks)
 
     def retrieve(self, query):
         query_embedding = generate_embeddings([query])[0]
 
-        results = self.vector_store.search(
+        return self.vector_store.search(
             query_embedding,
             top_k=TOP_K
         )
 
-        return results
