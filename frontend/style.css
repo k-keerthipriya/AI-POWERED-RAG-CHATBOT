@@ -93,6 +93,26 @@ button:disabled {
     margin-right: 10%;
 }
 
+.source-heading {
+    font-size: 14px;
+    font-weight: bold;
+    color: #2563eb;
+    margin: 12px 0 8px;
+}
+
+.source-message {
+    background: #eff6ff;
+    border-left: 3px solid #3b82f6;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 5px;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .input-area {
     display: flex;
     gap: 10px;
