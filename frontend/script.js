@@ -15,9 +15,7 @@ function addMessage(message, className) {
     return div;
 }
 
-
 async function uploadDocument() {
-
     const fileInput = document.getElementById("fileInput");
     const status = document.getElementById("uploadStatus");
     const button = document.getElementById("uploadButton");
@@ -57,9 +55,7 @@ async function uploadDocument() {
     }
 }
 
-
 async function sendMessage() {
-
     const question = questionInput.value.trim();
 
     if (!question) return;
@@ -69,21 +65,15 @@ async function sendMessage() {
     questionInput.value = "";
     sendButton.disabled = true;
 
-    const loadingMessage = addMessage(
-        "Thinking...",
-        "bot-message"
-    );
+    const loadingMessage = addMessage("Thinking...", "bot-message");
 
     try {
-
         const response = await fetch(`${API_URL}/chat`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                question: question
-            })
+            body: JSON.stringify({ question })
         });
 
         const data = await response.json();
@@ -94,19 +84,28 @@ async function sendMessage() {
 
         loadingMessage.textContent = "Bot: " + data.answer;
 
+        // Display retrieved document sources
+        if (data.sources && data.sources.length > 0) {
+            const sourceHeading = document.createElement("div");
+            sourceHeading.className = "source-heading";
+            sourceHeading.textContent = "Sources:";
+            chatBox.appendChild(sourceHeading);
+
+            data.sources.forEach((source, index) => {
+                const sourceDiv = document.createElement("div");
+                sourceDiv.className = "source-message";
+                sourceDiv.textContent = `${index + 1}. ${source}`;
+                chatBox.appendChild(sourceDiv);
+            });
+        }
+
     } catch (error) {
-
-        loadingMessage.textContent =
-            "Error: " + error.message;
-
+        loadingMessage.textContent = "Error: " + error.message;
     } finally {
-
         sendButton.disabled = false;
         chatBox.scrollTop = chatBox.scrollHeight;
-
     }
 }
-
 
 document.getElementById("uploadButton")
     .addEventListener("click", uploadDocument);
@@ -118,3 +117,4 @@ questionInput.addEventListener("keydown", function(event) {
         sendMessage();
     }
 });
+
