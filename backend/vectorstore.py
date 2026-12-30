@@ -29,10 +29,13 @@ class VectorStore:
         if embeddings.shape[1] != self.dimension:
             raise ValueError("Embedding dimension mismatch")
 
+        # Normalize vectors for cosine similarity
+        faiss.normalize_L2(embeddings)
+
         self.index.add(embeddings)
         self.documents.extend(documents)
 
-    def search(self, query_embedding, top_k=3):
+    def search(self, query_embedding, top_k=3, threshold=0.25):
 
         if self.index.ntotal == 0:
             return []
@@ -44,17 +47,38 @@ class VectorStore:
         if query_embedding.shape[1] != self.dimension:
             raise ValueError("Query embedding dimension mismatch")
 
-        k = min(top_k, self.index.ntotal)
+        # Normalize query vector
+        faiss.normalize_L2(query_embedding)
+
+        k = min(top_k * 3, self.index.ntotal)
 
         scores, indices = self.index.search(
             query_embedding, k
         )
 
         results = []
+        seen = set()
 
-        for idx in indices[0]:
-            if idx != -1:
-                results.append(self.documents[idx])
+        for score, idx in zip(scores[0], indices[0]):
+
+            if idx == -1:
+                continue
+
+            if float(score) < threshold:
+                continue
+
+            document = self.documents[idx]
+            normalized_text = " ".join(document.lower().split())
+
+            # Remove exact duplicate chunks
+            if normalized_text in seen:
+                continue
+
+            seen.add(normalized_text)
+            results.append(document)
+
+            if len(results) >= top_k:
+                break
 
         return results
 
@@ -99,3 +123,4 @@ class VectorStore:
 
         self.index = index
         self.documents = documents
+
