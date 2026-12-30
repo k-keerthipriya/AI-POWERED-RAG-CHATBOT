@@ -11,7 +11,7 @@ CHUNK_OVERLAP = 50
 
 VECTOR_STORE_DIR = BASE_DIR / "vector_data"
 
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 API_TITLE = "AI-Powered RAG Chatbot"
 API_VERSION = "1.0.0"
 
