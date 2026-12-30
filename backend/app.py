@@ -51,7 +51,6 @@ def health():
 
 @app.post("/ingest")
 def ingest_document(request: DocumentRequest):
-
     try:
         count = rag.ingest_text(request.text)
 
@@ -75,7 +74,6 @@ def ingest_document(request: DocumentRequest):
 
 @app.post("/upload")
 async def upload_document(file: UploadFile = File(...)):
-
     try:
         filename = (file.filename or "").lower()
         content = await file.read()
@@ -123,14 +121,17 @@ async def upload_document(file: UploadFile = File(...)):
 
 @app.post("/chat")
 def chat(request: ChatRequest):
-
     try:
         context_chunks = rag.retrieve(request.question)
 
         if not context_chunks:
             return {
                 "question": request.question,
-                "answer": "No relevant information was found. Please upload a document first.",
+                "answer": (
+                    "I couldn't find relevant information in the "
+                    "uploaded documents to answer your question. "
+                    "Please try asking something related to the document."
+                ),
                 "sources": []
             }
 
@@ -151,5 +152,6 @@ def chat(request: ChatRequest):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
 
 
